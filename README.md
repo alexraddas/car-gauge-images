@@ -41,7 +41,35 @@ Never rename or edit one half of a `.heic` / `.mov` pair. They share a hidden id
 
 ## The cars
 
-Volvo 240 (`volvo`), BMW E30 (`e30`), VW Golf Mk2 (`mk2`), Lancia Delta Integrale (`delta`), Porsche 911 Carrera (`p911`), Ferrari F40 (`f40`), Nissan Skyline GT-R R32 (`r32`), Saab 900 Turbo (`saab`), VW Golf Digifiz (`digifiz`), Lamborghini Countach (`countach`), BMW 2002 Turbo (`bmw2002`), Ferrari 250 Testa Rossa (`tr250`), Alfa Romeo Duetto (`alfa`), Mazda Miata (`miata`), Mazda RX-7 (`rx7`), Audi Ur-Quattro (`audi`), Nissan 300ZX (`z31`), Italdesign Orca (`orca`), Volvo Tundra (`tundra`), Opel Monza GSE (`monza`), Oldsmobile Incas (`incas`), Vector W8 (`vector`).
+The name in brackets is the car's id in the file names.
+
+### Needle gauges
+
+- Alfa Romeo Duetto (`alfa`)
+- BMW 2002 Turbo (`bmw2002`)
+- BMW E30 (`e30`)
+- Ferrari 250 Testa Rossa (`tr250`)
+- Ferrari F40 (`f40`)
+- Lamborghini Countach (`countach`)
+- Lancia Delta Integrale (`delta`)
+- Mazda Miata (`miata`)
+- Mazda RX-7 (`rx7`)
+- Nissan Skyline GT-R R32 (`r32`)
+- Porsche 911 Carrera (`p911`)
+- Saab 900 Turbo (`saab`)
+- Volvo 240 (`volvo`)
+- VW Golf Mk2 (`mk2`)
+
+### Digital dashes
+
+- Audi Ur-Quattro (`audi`)
+- Italdesign Orca (`orca`)
+- Nissan 300ZX (`z31`)
+- Oldsmobile Incas (`incas`)
+- Opel Monza GSE (`monza`)
+- Vector W8 (`vector`)
+- Volvo Tundra (`tundra`)
+- VW Golf Digifiz (`digifiz`)
 
 ## Names and rights
 
