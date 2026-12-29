@@ -1,0 +1,20 @@
+# This repo holds the pictures and the scripts that make them. The app's own source is left out on purpose.
+/*
+!/.gitignore
+!/README.md
+!/QUICKSTART.md
+!/THIRD_PARTY_NOTICES.md
+!/docs/
+!/Render/
+!/Resources/
+!/Phone/
+/Resources/*
+!/Resources/Gauge/
+/Phone/*
+!/Phone/Wallpapers/
+!/Phone/Thumbs/
+/Render/out/
+/Render/all_gauges.png
+__pycache__/
+.venv/
+.DS_Store
