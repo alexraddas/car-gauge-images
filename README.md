@@ -35,7 +35,7 @@ Each Lock Screen wallpaper comes with three movements: sweep, rev and rev limite
 | `<car>.json` | | Digital dash: the outline of every segment |
 | `<car>_<sweep\|rev\|limiter>_<day\|night>.heic` / `.mov` | 1320 × 2868 / 884 × 1920 | Lock Screen wallpaper |
 
-A few cars have extra parts, such as `sub` (small gauge needle) or `hour` and `minute` (clock hands). The Volvo 240 was the first and has no car name in front of its watch images: `day_dial.png`.
+A few cars have extra parts, such as `sub` (small gauge needle) or `hour` and `minute` (clock hands). The Volvo R-Sport was the first and has no car name in front of its watch images: `day_dial.png`.
 
 Never rename or edit one half of a `.heic` / `.mov` pair. They share a hidden id, and iOS drops the motion if it doesn't match.
 
@@ -57,7 +57,7 @@ The name in brackets is the car's id in the file names.
 - Nissan Skyline GT-R R32 (`r32`)
 - Porsche 911 Carrera (`p911`)
 - Saab 900 Turbo (`saab`)
-- Volvo 240 (`volvo`)
+- Volvo R-Sport (`volvo`)
 - VW Golf Mk2 (`mk2`)
 
 ### Digital dashes
