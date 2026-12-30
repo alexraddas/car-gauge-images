@@ -11,7 +11,7 @@ chrome=lambda r:dict(r=r,h=.31,color=BLACK,rough=.30,over=True,pip=False,rim=(.6
 Z=lambda x:look(dict(tip=.965,tail=0,w0=.060,w1=.055,point=0,round=True,color=IVORY,glow=.05),chrome(.134),TEAL,[(-x,0),(x,0)],base=.0110)
 B=lambda:look(dict(tip=1.0,tail=0,w0=.036,w1=.028,point=0,color=IVORY,glow=.05),dict(r=.092,h=.31,color=(.62,.58,.47),rough=.45,over=True,pip=False),TEAL)
 red=lambda hub,holder,tip=.98,w=.046:dict(tip=tip,tail=.235,w0=w,w1=w*.72,point=0,color=RED,glow=.62,tailbar=(.262,holder))
-def oil(dy,out): return dict(window=dict(top=(.475,.575+dy),low=(.640,.740+dy),arc=None,out=out,depth=.18),sub=dict(pivot=(0,.40+dy),aim=(.187,.900+dy),length=.500,w=.030,color=RED))   # like the E30: the oil needle is fixed, just past 5
+def oil(dy,out): return dict(window=dict(top=(.475,.575+dy),low=(.640,.740+dy),arc=None,out=out,depth=.18),sub=dict(pivot=(0,.40+dy),aim=None,sweep=39,length=.500,w=.030,color=RED))   # moves with the watch's choice; the scale's 0 and 8 are 39 degrees either side
 NISMO=[(0,236.3),(1,246.2),(2,261.3),(3,276.0),(11,485.3)]
 UH=.75
 DIALS={

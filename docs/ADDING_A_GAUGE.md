@@ -202,4 +202,4 @@ For the maintainer, on a Mac with the `gh` command signed in:
 2. `python make_packs.py` packs them, one file per gauge and one per set of shared needles, and writes the list `gauges.json`. Its first lines explain the format.
 3. `python make_packs.py --publish` uploads what is new to the `gauges` release. The list goes last, so it never names a file that isn't there yet.
 
-The phone looks for a new list when it is opened, at most once an hour, and the watch once a day. New dials start switched off. Files have a checksum in their name, so a corrected gauge gets a new file and the apps fetch it by themselves. Leave the old files in the release: an app with an older list still asks for them.
+The phone and the watch look for a new list when the app is opened, at most once an hour. New dials start switched off. Files have a checksum in their name, so a corrected gauge gets a new file and the apps fetch it by themselves. Leave the old files in the release: an app with an older list still asks for them.
