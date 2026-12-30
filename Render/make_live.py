@@ -4,10 +4,10 @@ import sys,os,glob,json,fcntl
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
-from cars import CARS,K,LOOK,needle_angle
+from cars import CARS,DIALS,K,LOOK,needle_angle
 from vw import VW
 HERE=os.path.dirname(os.path.abspath(__file__)); SRC=sys.argv[1]; OUT=os.path.join(HERE,"../Android"); W,H=1320,2868; JS=f"{OUT}/gauges.json"
-DIG="digifiz audi z31 orca tundra monza incas vector".split(); cars=sys.argv[2:] or ["volvo"]+[c for c in CARS if c!="starter" and c not in VW]+DIG
+DIG="digifiz audi z31 orca tundra monza incas vector".split(); cars=sys.argv[2:] or ["volvo"]+[c for c in CARS if c!="starter" and c not in VW and c not in DIALS]+DIG
 def fade(img,vw,vy):    # night: the light dies away above the dial, where the clock goes. Same as make_wallpaper.py
     y=vy+(H/2-np.arange(H)-.5)/(W/vw); t=np.clip((y-1.95)/(3.2-1.95),0,1); return img*(1-(t*t*(3-2*t))*.97)[:,None,None]
 def save(job):

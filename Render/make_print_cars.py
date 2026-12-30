@@ -8,7 +8,7 @@ CAR=sys.argv[1]; C=CARS[CAR]; PX=1400
 CH="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 W,H=round(PLATE[0]*PX),round(PLATE[1]*PX); out=[]
 def lin(*c): return "#"+"".join("%02x"%round(255*(12.92*v if v<=.0031308 else 1.055*v**(1/2.4)-.055)) for v in c)
-def ang(v): return C["a0"]+C["step"]*v
+def ang(v): return __import__("cars").needle_angle(CAR,v) if CAR in __import__("cars").DIALS else C["a0"]+C["step"]*v
 def P(r,a): a=math.radians(a); return r*math.sin(a),-r*math.cos(a)
 def poly(pts,fill): out.append('<polygon points="%s" fill="%s"/>'%(" ".join("%.5f,%.5f"%p for p in pts),fill))
 def tick(a,r0,r1,w,fill):
@@ -337,6 +337,7 @@ elif CAR=="rx7":
     helv("v",.303,.552,.050,None,YE,"DIN Alternate",700,"normal",.712)
     path("M-.084 .580L.084 .580L.084 .660L-.084 .660Z",YE,.0095); path("M-.056 .570L-.026 .570M.026 .570L.056 .570",YE,.012); path("M-.058 .612L-.028 .612M.028 .612L.060 .612M.044 .596L.044 .628",YE,.0080)
 
+elif CAR in __import__("cars").DIALS: D=__import__("cars").DIALS[CAR]; exec(open("sets/%s_print.py"%D["set"]).read())
 elif os.path.exists("vw.py") and __import__("vw").VW.get(CAR): exec(open("print_vw.py").read())
 
 svg='<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="%.5f %.5f %.5f %.5f">%s</svg>'%(W,H,-PLATE[0]/2,-PLATE[1]/2,PLATE[0],PLATE[1],"".join(out))

@@ -108,12 +108,15 @@ from vw import VW,vang
 CARS.update({k:v[2] for k,v in VW.items()})
 
 # rest and top of the scale, idle, rev limiter; in hundreds of rpm
+import sets as _sets
+DIALS=_sets.load(CARS)      # the makes in sets/
 LOOK=dict(starter=(0,80,9,70),volvo=(2.2,80,9,65),e30=(0,80,9,73),mk2=(0,80,9,71),delta=(0,90,9,67),p911=(0,70,9,65),f40=(0,100,10,78),r32=(0,100,9,80),saab=(0,70,9,60),
  countach=(0,90,10,76),bmw2002=(0,80,9,66),tr250=(0,100,9,72),alfa=(3,80,9,62),miata=(0,80,9,71),rx7=(0,80,9,71),
  digifiz=(0,80,9,74),audi=(0,70,9,67),z31=(0,70,9,64),orca=(0,70,10,66),tundra=(0,60,9,57),monza=(0,66,9,62),incas=(0,70,9,67),vector=(0,80,9,70))
 
 def needle_angle(car,v):        # degrees clockwise from 12 o'clock at v hundred rpm
     if car=="volvo": return (v-4)*10/3+322.7
+    if car in DIALS: return _sets.at(DIALS[car],v)
     if car in VW: return vang(car,v/10 if VW[car][3]["kind"]=="tach" else v)
     a0,step=CARS[car]["a0"],CARS[car]["step"]
     if car=="miata":

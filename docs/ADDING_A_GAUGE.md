@@ -103,7 +103,22 @@ The VW Golf dials are described in `vw.py`, one line each: the look, the scale a
 
 1. Add a line to `VW` in `vw.py`. Copy the closest one.
 2. Draw it with `make_print_cars.py <id>` and look at `print_<id>.png`.
-3. Render with `render_vw.sh <outdir>`, copy with `export.py <outdir> <id>`, then run `make_vw_thumbs.py`.
+3. Render with `render_vw.sh <outdir>`, copy with `export.py <outdir> <id>`, then run `make_dial_thumbs.py`.
+
+Other makes live in `Render/sets/`, one pair of files each: `<make>.py` says what each dial is and `<make>_print.py` draws it. This is the easiest place to add a dial, because nothing else needs changing.
+
+| Field | Meaning |
+|---|---|
+| `label` | Name of the dial |
+| `needles` | Name of the needle set. Dials with the same needle and hub can share one |
+| `kind` | `tach`, `speedo` or `clock` |
+| `scale` | Measured `(value, angle)` points. Two are enough for an even scale; list every number if it is uneven, as on many old Japanese dials |
+| `shown` | The values the needle points to at 0, 10 ... 60 seconds |
+| `look` | The same fields as in `cars.py` |
+
+- `measure.py` works out the camera angle from marks read off a photo, so a tilted photo still gives true positions. It explains itself in its first lines.
+- `SETS=<make>` in front of a command loads only that make.
+- `render_set.sh <make> <outdir>` renders everything a make needs. Then run `export.py <outdir> <first part of the ids> fam_<needles>`, `make_digits.py <outdir>` if there are odometers, `make_dial_thumbs.py` and `check.py <id>`.
 
 Small needles must turn about the point that their own marks point to. Extend two of the marks on a photo: they cross at the pivot.
 
@@ -177,4 +192,4 @@ A dial with an odometer gets a picture of every digit in every counter window, w
 
 1. `python make_print_cars.py <dial>` writes `wheels_<dial>.json`, the place of each window. Run it again with `DIGIT=0` to `DIGIT=9` in front for the ten versions of the artwork.
 2. `blender -b -P gauge_scene_cars.py -- <dial> <day|night> digits <outdir> 1200` renders the windows with each digit.
-3. `python make_digits.py <outdir>` packs them into `<dial>_<day|night>_digits.png` (a column for every wheel, a row for every digit) and writes `counters.json`. It expects every dial that has a `wheels_` file, by day and by night.
+3. `python make_digits.py <outdir>` packs them into `<dial>_<day|night>_digits.png` (a column for every wheel, a row for every digit) and writes `counters.json`. Dials that aren't in `<outdir>` keep what they had.

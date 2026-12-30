@@ -4,12 +4,12 @@ counters.json says where each wheel sits, in parts of the dial picture's width a
 import sys,json,os
 from PIL import Image
 from vw import VW
-from cars import K
-H=os.path.dirname(os.path.abspath(__file__)); G=H+"/../Resources/Gauge/"; src=sys.argv[1]; out={}
-for c,v in VW.items():
+from cars import K,DIALS
+H=os.path.dirname(os.path.abspath(__file__)); G=H+"/../Resources/Gauge/"; src=sys.argv[1]; C=G+"counters.json"; out=json.load(open(C)) if os.path.exists(C) else {}; new=0
+for c,view in [(c,v[2]["view"]) for c,v in VW.items()]+[(c,d["look"]["view"]) for c,d in DIALS.items()]:
     f=f"{H}/wheels_{c}.json"
-    if not os.path.exists(f): continue
-    lay=json.load(open(f)); W=844; T=Image.open(f"{G}{c}_day_dial.png").height; u=W/(v[2]["view"]*K)*K; box=[]; top=[]; X=0      # u: pixels per dial radius
+    if not os.path.exists(f) or not os.path.exists(f"{src}/{c}_day_digit_0.png"): continue      # dials not rendered this time keep what they have
+    lay=json.load(open(f)); W=844; T=Image.open(f"{G}{c}_day_dial.png").height; u=W/(view*K)*K; box=[]; top=[]; X=0      # u: pixels per dial radius
     for k in lay:
         n=[]
         for x,y,w,h in k:
@@ -22,5 +22,5 @@ for c,v in VW.items():
             im=Image.open(f"{src}/{c}_{m}_digit_{d}.png").convert("RGB"); assert im.size==(W,T),im.size
             for x0,b in box: s.paste(im.crop(b),(x0,R*d))
         s.save(f"{G}{c}_{m}_digits.png",optimize=True)
-    out[c]=dict(row=R,odometer=top[0],trip=top[1] if len(top)>1 else [])
-json.dump(out,open(G+"counters.json","w")); print(len(out),"dials")
+    out[c]=dict(row=R,odometer=top[0],trip=top[1] if len(top)>1 else []); new+=1
+json.dump(out,open(G+"counters.json","w")); print(new,"dials packed,",len(out),"in all")

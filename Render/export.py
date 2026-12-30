@@ -7,7 +7,7 @@ for c in cars:
     n=0
     for f in sorted(glob.glob(f"{src}/{c}_*.png")):
         b=os.path.basename(f)
-        if "beauty" in b: continue
+        if "beauty" in b or "_digit_" in b: continue      # digits go through make_digits.py
         opaque=any(k in b for k in("_dial","_on.","_off."))
         Image.open(f).convert("RGB" if opaque else "RGBA").save(f"{dst}/{b}",optimize=True); n+=1
     print(c,n)

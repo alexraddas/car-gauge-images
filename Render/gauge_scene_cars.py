@@ -54,9 +54,9 @@ cm=nt.nodes.new("ShaderNodeMix"); cm.data_type="RGBA"; cm.inputs[6].default_valu
 rm=nt.nodes.new("ShaderNodeMix"); rm.data_type="FLOAT"; rm.inputs[2].default_value=D["rough"]; rm.inputs[3].default_value=.60; L.new(fac,rm.inputs[0]); L.new(rm.outputs[0],b.inputs["Roughness"])
 ib=nt.nodes.new("ShaderNodeBump"); ib.inputs["Strength"].default_value=.55; ib.inputs["Distance"].default_value=.009
 L.new(ink.outputs["Alpha"],ib.inputs["Height"]); L.new(bp.outputs["Normal"],ib.inputs["Normal"]); L.new(ib.outputs["Normal"],b.inputs["Normal"])
-if night:   # bulbs behind the dial shine through the ink
+if night or C.get("lit"):   # bulbs behind the dial shine through the ink; lit: also by day, for clusters that are always on
     em=emtex=tex(f"emit_{CAR}.png","sRGB"); gl=tex(f"glow_{CAR}.png","Non-Color","EXTEND")
-    L.new(em.outputs["Color"],b.inputs["Emission Color"]); L.new(math_("MULTIPLY",math_("MULTIPLY",fac,gl.outputs["Color"]),C["emit"]),b.inputs["Emission Strength"])
+    L.new(em.outputs["Color"],b.inputs["Emission Color"]); L.new(math_("MULTIPLY",math_("MULTIPLY",fac,gl.outputs["Color"]),C["emit"] if night else C["lit"]),b.inputs["Emission Strength"])
 
 # --- dial plate, with the window cut out of it
 def spline(cu,pts):
@@ -145,10 +145,13 @@ Z=C.get("clock"); hands={}; chub=None
 if Z:
     cx,cy=Z["pivot"][0]*K,-Z["pivot"][1]*K
     chub=cyl(Z["hub"]*K*.86,-.02,.055,cx,cy); bevel(chub,.015); chub.data.materials.append(hm); catch.append(chub)
+    F=Z.get("flat")                 # Volvo 240: broad flat bars, only the minute hand has a tail
+    if F: hands={"hour":bar(Z["hour"],0,F["hour"],F["hour"]*.94,F["point"],.075,.105,N["color"],N["glow"],(cx,cy,0)),"minute":bar(Z["minute"],F["tail"],F["minute"],F["minute"]*.94,F["point"],.125,.155,N["color"],N["glow"],(cx,cy,0))}
     # hour hand is a ring with a pointer, the minute hand passes over it
-    ho=bar(Z["hour"],-Z["hub"]*.95,.046,.020,0,.075,.100,N["color"],N["glow"],(cx,cy,0),True)
-    bpy.ops.mesh.primitive_torus_add(major_radius=Z["hub"]*K,minor_radius=.020,major_segments=96,minor_segments=16,location=(0,0,.0875)); to=bpy.context.object; to.scale[2]=.62; to.data.materials.append(ho.data.materials[0]); to.parent=ho; bpy.ops.object.shade_smooth()
-    hands={"hour":ho,"minute":bar(Z["minute"],.075,.060,.022,0,.125,.150,N["color"],N["glow"],(cx,cy,0),True)}
+    else:
+      ho=bar(Z["hour"],-Z["hub"]*.95,.046,.020,0,.075,.100,N["color"],N["glow"],(cx,cy,0),True)
+      bpy.ops.mesh.primitive_torus_add(major_radius=Z["hub"]*K,minor_radius=.020,major_segments=96,minor_segments=16,location=(0,0,.0875)); to=bpy.context.object; to.scale[2]=.62; to.data.materials.append(ho.data.materials[0]); to.parent=ho; bpy.ops.object.shade_smooth()
+      hands={"hour":ho,"minute":bar(Z["minute"],.075,.060,.022,0,.125,.150,N["color"],N["glow"],(cx,cy,0),True)}
 def hide(o,v=True):
     o.hide_render=v
     for c in o.children: c.hide_render=v
@@ -181,7 +184,8 @@ def catcher():
     for o in catch: o.is_shadow_catcher=True
     if H["over"]:
         for o in caps: o.is_holdout=True
-if WHAT=="beauty":
+if WHAT=="beauty":                  # for a quick look, so smoothed
+    sc.cycles.use_denoising=True
     needle.rotation_euler[2]=-angle(SEC); 
     if sub: aim(.7)
     if Z: hands["hour"].rotation_euler[2]=-math.radians(304); hands["minute"].rotation_euler[2]=-math.radians(54)
@@ -220,5 +224,5 @@ else:
     if sub: sub.hide_render=True
     for h_ in hands.values(): hide(h_)
     for i in range(int(SEC) if WALL else C["count"] if C.get("count") else math.ceil(C["step"]*60/C["per"]/5)+1):      # Lock Screen: as many as the last argument asks for
-        t=math.radians((FIRST if C.get("family") else C["a0"])+i*5); needle.rotation_euler[2]=-t; co.rotation_euler[2]=-t
+        t=math.radians(C.get("first",FIRST if C.get("family") else C["a0"])+i*5); needle.rotation_euler[2]=-t; co.rotation_euler[2]=-t
         co.location=Vector((PX_,PY_,0))+Matrix.Rotation(-t,3,"Z")@Vector((0,.70,8)); frame(1.7,3.70); shoot(f"{P}_needle_{i:02d}.png")
