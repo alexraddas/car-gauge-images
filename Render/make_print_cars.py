@@ -340,18 +340,19 @@ elif CAR=="rx7":
 elif os.path.exists("vw.py") and __import__("vw").VW.get(CAR): exec(open("print_vw.py").read())
 
 svg='<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="%.5f %.5f %.5f %.5f">%s</svg>'%(W,H,-PLATE[0]/2,-PLATE[1]/2,PLATE[0],PLATE[1],"".join(out))
-open("_p_%s.html"%CAR,"w").write('<meta charset=utf-8><body style="margin:0;background:transparent">'+svg)
-subprocess.run([CH,"--headless=new","--disable-gpu","--hide-scrollbars","--default-background-color=00000000","--window-size=%d,%d"%(W,H),"--virtual-time-budget=1500","--screenshot="+os.path.abspath("_p_%s.png"%CAR),"file://"+os.path.abspath("_p_%s.html"%CAR)],stderr=subprocess.DEVNULL,timeout=120)
-im=Image.open("_p_%s.png"%CAR).convert("RGBA").crop((0,0,W,H)); al=im.getchannel("A"); print(im.size,"ink %.1f%%"%(100*np.asarray(al).mean()/255))
+CID=CAR+os.environ.get("DIGIT",""); open("_p_%s.html"%CID,"w").write('<meta charset=utf-8><body style="margin:0;background:transparent">'+svg)
+subprocess.run([CH,"--headless=new","--disable-gpu","--hide-scrollbars","--default-background-color=00000000","--window-size=%d,%d"%(W,H),"--virtual-time-budget=1500","--screenshot="+os.path.abspath("_p_%s.png"%CID),"file://"+os.path.abspath("_p_%s.html"%CID)],stderr=subprocess.DEVNULL,timeout=120)
+im=Image.open("_p_%s.png"%CID).convert("RGBA").crop((0,0,W,H)); al=im.getchannel("A"); print(im.size,"ink %.1f%%"%(100*np.asarray(al).mean()/255))
 rgb=Image.new("RGB",im.size); rgb.paste(im.convert("RGB"),(0,0),al.point(lambda v:255*(v>250)))
 for _ in range(3):                                   # bleed ink colour outwards so edges do not go dark
     g=rgb.filter(ImageFilter.MaxFilter(5)); keep=al.point(lambda v:255*(v>250)); g.paste(rgb,(0,0),keep); rgb=g
-rgb.putalpha(al); rgb.save("print_%s.png"%CAR)
+rgb.putalpha(al); TAG=CAR+("_d"+os.environ["DIGIT"] if os.environ.get("DIGIT") else ""); rgb.save("print_%s.png"%TAG)
 lut=np.array([(v/255/12.92 if v<=10 else ((v/255+.055)/1.055)**2.4) for v in range(256)],np.float32)
 a=lut[np.asarray(rgb.convert("RGB"))]; mx=a.max(2); white=((mx-a.min(2))<.3*np.maximum(mx,1e-4))[...,None]
 e=np.where(white,a*np.float32(C["filter"]),a*np.float32(C["cfilter"])); e=np.where(e<=.0031308,12.92*e,1.055*np.maximum(e,1e-6)**(1/2.4)-.055)
-Image.fromarray((np.clip(e,0,1)*255).astype(np.uint8)).save("emit_%s.png"%CAR)
-os.remove("_p_%s.html"%CAR); os.remove("_p_%s.png"%CAR)
+Image.fromarray((np.clip(e,0,1)*255).astype(np.uint8)).save("emit_%s.png"%TAG)
+os.remove("_p_%s.html"%CID); os.remove("_p_%s.png"%CID)
+if os.environ.get("DIGIT"): sys.exit()
 # night bulbs behind the dial
 h,w=640,480; y,x=np.mgrid[0:h,0:w]; x=(x/w-.5)*PLATE[0]; y=(y/h-.5)*PLATE[1]
 g=np.full((h,w),C["base"])

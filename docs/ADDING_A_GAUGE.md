@@ -170,3 +170,11 @@ These need the dial and needle as separate tall images, which `render_live.sh` a
 | Letters in the wrong font | Your Mac doesn't have it, and Chrome uses another without saying so. Use a font that comes with macOS |
 | "5" looks like "S", or "8" like "θ" | Give "5" a square top left corner, and "8" a narrower waist |
 | Wallpaper doesn't move | The `.heic` and `.mov` don't belong together, the Live Photo button is off, or Low Power Mode is on |
+
+## Counters with moving digits
+
+A dial with an odometer gets a picture of every digit in every counter window, with the light of that exact spot. An app lays them over the number printed on the dial.
+
+1. `python make_print_cars.py <dial>` writes `wheels_<dial>.json`, the place of each window. Run it again with `DIGIT=0` to `DIGIT=9` in front for the ten versions of the artwork.
+2. `blender -b -P gauge_scene_cars.py -- <dial> <day|night> digits <outdir> 1200` renders the windows with each digit.
+3. `python make_digits.py <outdir>` packs them into `<dial>_<day|night>_digits.png` (a column for every wheel, a row for every digit) and writes `counters.json`. It expects every dial that has a `wheels_` file, by day and by night.

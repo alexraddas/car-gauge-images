@@ -1,5 +1,5 @@
 """Path-traces every needle gauge except the Volvo.
-Blender -b -P gauge_scene_cars.py -- <car> <day|night> <beauty|dial|needle|sub|hour|minute> <outdir> [samples] [scale] [seconds]
+Blender -b -P gauge_scene_cars.py -- <car> <day|night> <beauty|dial|digits|needle|sub|hour|minute> <outdir> [samples] [scale] [seconds]
 Same units, lights and camera idea as gauge_scene.py; geometry comes from cars.py (x right, y DOWN there, y up here)."""
 import bpy, sys, math, os
 from mathutils import Vector, Matrix
@@ -55,7 +55,7 @@ rm=nt.nodes.new("ShaderNodeMix"); rm.data_type="FLOAT"; rm.inputs[2].default_val
 ib=nt.nodes.new("ShaderNodeBump"); ib.inputs["Strength"].default_value=.55; ib.inputs["Distance"].default_value=.009
 L.new(ink.outputs["Alpha"],ib.inputs["Height"]); L.new(bp.outputs["Normal"],ib.inputs["Normal"]); L.new(ib.outputs["Normal"],b.inputs["Normal"])
 if night:   # bulbs behind the dial shine through the ink
-    em=tex(f"emit_{CAR}.png","sRGB"); gl=tex(f"glow_{CAR}.png","Non-Color","EXTEND")
+    em=emtex=tex(f"emit_{CAR}.png","sRGB"); gl=tex(f"glow_{CAR}.png","Non-Color","EXTEND")
     L.new(em.outputs["Color"],b.inputs["Emission Color"]); L.new(math_("MULTIPLY",math_("MULTIPLY",fac,gl.outputs["Color"]),C["emit"]),b.inputs["Emission Strength"])
 
 # --- dial plate, with the window cut out of it
@@ -172,7 +172,7 @@ cam=bpy.data.cameras.new("c"); cam.type="ORTHO"; co=bpy.data.objects.new("c",cam
 r=sc.render; r.image_settings.file_format="PNG"; r.image_settings.color_depth="16"; r.film_transparent=False; PXU=(1320 if WALL else 844)/VW*SCALE
 def shoot(p): r.filepath=p; bpy.ops.render.render(write_still=True)
 def frame(w_,h_): r.resolution_x=round(w_*PXU); r.resolution_y=round(h_*PXU); r.resolution_percentage=100; cam.ortho_scale=max(w_,h_)
-os.makedirs(OUT,exist_ok=True); P=f"{OUT}/{C['family'] if C.get('family') and WHAT not in('dial','beauty') else CAR}_{MODE}"   # the VW dials share needles
+os.makedirs(OUT,exist_ok=True); P=f"{OUT}/{C['family'] if C.get('family') and WHAT not in('dial','beauty','digits') else CAR}_{MODE}"   # the VW dials share needles
 def angle(sec):
     if C.get("stops"): T=C["stops"]; i=min(int(sec/10),5); return math.radians(C["a0"]+T[i]+(T[i+1]-T[i])*(sec/10-i))
     return math.radians(C["a0"]+C["step"]*sec/C["per"])
@@ -194,6 +194,16 @@ elif WHAT=="dial":
     if post: post.hide_render=True
     if sub: aim(.7); sub.hide_render=Q["aim"] is None and (LIVE or not WALL)
     frame(VW,VH); co.location.y=VY; shoot(f"{P}_dial.png")
+elif WHAT=="digits":                # the counter windows with every wheel at 0, then 1 ... 9; the rest of the picture stays black
+    import json; hide(needle); q=[w_ for c_ in json.load(open(os.path.join(HERE,f"wheels_{CAR}.json"))) for w_ in c_]; frame(VW,VH)
+    if post: post.hide_render=True
+    r.use_border=True; r.use_crop_to_border=False; g=.02
+    r.border_min_x=.5+(min(x-w_/2 for x,y,w_,h_ in q)-g)*K/VW; r.border_max_x=.5+(max(x+w_/2 for x,y,w_,h_ in q)+g)*K/VW
+    r.border_min_y=.5-(max(y+h_/2 for x,y,w_,h_ in q)+g)*K/VH; r.border_max_y=.5-(min(y-h_/2 for x,y,w_,h_ in q)-g)*K/VH
+    for i in range(10):
+        for t_,n_ in((ink,"print"),(emtex if night else None,"emit")):
+            if t_: im_=bpy.data.images.load(os.path.join(HERE,f"{n_}_{CAR}_d{i}.png")); im_.colorspace_settings.name="sRGB"; im_.alpha_mode="CHANNEL_PACKED"; t_.image=im_
+        shoot(f"{P}_digit_{i}.png")
 elif WHAT=="sub":                   # Mk2 fuel needle at 21 battery levels
     catcher(); hide(needle); hub.hide_render=True; post.hide_render=True; q=Q.get("crop",(0,.80,1.0,.60)); frame(q[2]*K,q[3]*K); co.location=(q[0]*K,-q[1]*K,8)
     if W: plate.is_shadow_catcher=False; plate.is_holdout=True

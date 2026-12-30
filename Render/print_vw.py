@@ -22,7 +22,9 @@ def temp(x,y,k=1):
     for i in range(3): line(0,-.078+i*.030,.034,-.078+i*.030,WH,.010)
     for yy in(.046,.074): path("M-.078 %.3fq.013 -.014 .026 0t.026 0M.026 %.3fq.013 -.014 .026 0t.026 0"%(yy,yy),WH,.009)
     out.append("</g>")
+LAY=[]; DIG=os.environ.get("DIGIT")                                         # DIGIT=3 draws every wheel as a 3, for the digits the app puts in
 def wheels(y,xs,s,w,h,last=None):                                           # counter windows; last = red on cream
+    LAY.append([[x,y,w,h] for x in xs]); s=DIG*len(s) if DIG else s
     for i,(x,c) in enumerate(zip(xs,s)):
         L=last and i==len(s)-1; path("M%.4f %.4fh%.4fv%.4fh%.4fZ"%(x-w/2,y-h/2,w,h,-w),lin(.0035,.0035,.0035),.006,lin(.66,.58,.42) if L else BK)
         ink=lin(.62,.045,.02) if L else WH; helv(c,x,y,h*.70,None if c=="1" else w*.70,ink,"Helvetica Neue",700,"normal",edge=(ink,.0045))
@@ -211,3 +213,4 @@ elif ST=="us":
         helv("MPH",0,.560,.076,None,WH,"Helvetica Neue",500,"normal"); helv("km/h",0,.665,.072,None,YL,"Helvetica Neue",500,"normal"); helv("1575",0,.775,.040,None,WH,"Helvetica Neue",400,"condensed")
         if hi==85: helv("UNLEADED",.690,.700,.066,.460,WH,"Helvetica Neue",500,"normal"); helv("FUEL ONLY",.690,.800,.066,.460,WH,"Helvetica Neue",500,"normal")
         maker(.960)
+if LAY and not DIG: __import__("json").dump(LAY,open("wheels_%s.json"%CAR,"w"))   # odometer first, then trip: middle x, y, width, height
