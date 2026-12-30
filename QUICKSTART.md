@@ -83,4 +83,4 @@ No write access? Fork the repo first and push to your fork. Then open a pull req
 
 Don't commit photos you don't have the rights to. A link is fine.
 
-**The car won't show up in the app yet.** The app's code isn't in this repo, so its maintainer adds the car there from your `cars.py` numbers.
+**When it shows up in the app.** Dials in `Render/sets/` appear by themselves once the maintainer publishes them. A car in `cars.py` or a digital dash also needs an app update, because the app's code isn't in this repo.

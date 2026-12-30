@@ -32,6 +32,8 @@ Each Lock Screen wallpaper comes with three movements: sweep, rev and rev limite
 | `Android/` | Tall dials with separate needles, for anyone who wants to build an [Android live wallpaper](Android/README.md) | `Render/make_live.py` |
 | `Render/` | The scripts, the measurements (`cars.py`) and the dial artwork | |
 
+The [gauges release](https://github.com/alexraddas/car-gauge-images/releases/tag/gauges) holds the same pictures in small files, one per gauge. The watch and phone apps download from it when a gauge is switched on, so please don't rename or remove its files. `Render/make_packs.py` makes and uploads them.
+
 ## File names
 
 `<car>` is a short lowercase id, such as `e30`.

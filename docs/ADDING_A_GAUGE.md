@@ -193,3 +193,13 @@ A dial with an odometer gets a picture of every digit in every counter window, w
 1. `python make_print_cars.py <dial>` writes `wheels_<dial>.json`, the place of each window. Run it again with `DIGIT=0` to `DIGIT=9` in front for the ten versions of the artwork.
 2. `blender -b -P gauge_scene_cars.py -- <dial> <day|night> digits <outdir> 1200` renders the windows with each digit.
 3. `python make_digits.py <outdir>` packs them into `<dial>_<day|night>_digits.png` (a column for every wheel, a row for every digit) and writes `counters.json`. Dials that aren't in `<outdir>` keep what they had.
+
+## Publishing to the apps
+
+For the maintainer, on a Mac with the `gh` command signed in:
+
+1. `python pack_app.py` makes smaller copies of the images.
+2. `python make_packs.py` packs them, one file per gauge and one per set of shared needles, and writes the list `gauges.json`. Its first lines explain the format.
+3. `python make_packs.py --publish` uploads what is new to the `gauges` release. The list goes last, so it never names a file that isn't there yet.
+
+The phone looks for a new list when it is opened, at most once an hour, and the watch once a day. New dials start switched off. Files have a checksum in their name, so a corrected gauge gets a new file and the apps fetch it by themselves. Leave the old files in the release: an app with an older list still asks for them.
