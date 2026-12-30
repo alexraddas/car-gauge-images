@@ -9,6 +9,7 @@ Do the [quick start](../QUICKSTART.md) first. This page explains what each part 
 - [Unusual gauges](#unusual-gauges)
 - [Digital dashes](#digital-dashes)
 - [Lock Screen wallpapers](#lock-screen-wallpapers)
+- [Android live wallpapers](#android-live-wallpapers)
 - [Checklist](#checklist)
 - [Problems and fixes](#problems-and-fixes)
 
@@ -94,7 +95,17 @@ Copy from a car that already has what you need.
 
 A small gauge or a clock needs extra needle pictures, so add the car to the `sub` or `hour` / `minute` line in `render_all.sh`.
 
-If the first numbers are squeezed together, or the scale is uneven, also add the car to `angle()` in `make_wallpaper.py`, next to `bmw2002` or `miata`. Otherwise the needle will miss the marks in the wallpaper.
+If the first numbers are squeezed together, or the scale is uneven, also add the car to `needle_angle()` in `cars.py`, next to `bmw2002` or `miata`. Otherwise the needle will miss the marks in the wallpaper.
+
+## Many dials from one cluster
+
+The VW Golf dials are described in `vw.py`, one line each: the look, the scale and what is printed on it. `print_vw.py` draws them all, and dials from the same cluster share one set of needles (the `family`), so another variant only adds two dial pictures.
+
+1. Add a line to `VW` in `vw.py`. Copy the closest one.
+2. Draw it with `make_print_cars.py <id>` and look at `print_<id>.png`.
+3. Render with `render_vw.sh <outdir>`, copy with `export.py <outdir> <id>`, then run `make_vw_thumbs.py`.
+
+Small needles must turn about the point that their own marks point to. Extend two of the marks on a photo: they cross at the pivot.
 
 ## Digital dashes
 
@@ -102,7 +113,7 @@ A digital dash is rendered twice, once with every segment dark and once with all
 
 1. **`make_digital.py`:** write a function for the car and add it to `CARS` near the bottom. `audi()` is a good one to copy.
 2. **`gauge_scene_digital.py`:** add a line to the table at the top: panel colour, shine and light strength.
-3. **`make_wallpaper.py`:** add the car to `LOOK`.
+3. **`cars.py`:** add the car to `LOOK`.
 
 Then `build.sh preview` and `build.sh all` work the same way.
 
@@ -130,6 +141,10 @@ On the phone tested, an iPhone 18 Pro Max with iOS 27, the Lock Screen played on
 
 To try one, put the `.heic` and `.mov` in Photos together as a Live Photo, or use the app.
 
+## Android live wallpapers
+
+These need the dial and needle as separate tall images, which `render_live.sh` and `make_live.py` make. [Android/README.md](../Android/README.md) explains them.
+
 ## Checklist
 
 - [ ] The needle sits on the first and last marks, and on one in the middle
@@ -151,7 +166,7 @@ To try one, put the `.heic` and `.mov` in Photos together as a Live Photo, or us
 | `Add <car> to LOOK …` | Step 2.3 of the quick start is missing |
 | Dial has no print | There's no block for the car in `make_print_cars.py` |
 | Needle misses the marks | `a0` or `step` is off, or the scale is uneven |
-| Needle misses the marks only in the wallpaper | Add the car to `angle()` in `make_wallpaper.py` |
+| Needle misses the marks only in the wallpaper | Add the car to `needle_angle()` in `cars.py` |
 | Letters in the wrong font | Your Mac doesn't have it, and Chrome uses another without saying so. Use a font that comes with macOS |
 | "5" looks like "S", or "8" like "θ" | Give "5" a square top left corner, and "8" a narrower waist |
 | Wallpaper doesn't move | The `.heic` and `.mov` don't belong together, the Live Photo button is off, or Low Power Mode is on |

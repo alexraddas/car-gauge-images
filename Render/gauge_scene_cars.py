@@ -5,14 +5,16 @@ import bpy, sys, math, os
 from mathutils import Vector, Matrix
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 from cars import CARS,PLATE,K
+from vw import FIRST
 a=sys.argv[sys.argv.index("--")+1:]
 CAR,MODE,WHAT,OUT=a[:4]; SAMPLES=int(a[4]) if len(a)>4 else 128; SCALE=float(a[5]) if len(a)>5 else 1; SEC=float(a[6]) if len(a)>6 else 35
 C=CARS[CAR]; PV=C.get("pivot",(0,0)); PX_,PY_=PV[0]*K,-PV[1]*K; night=MODE=="night"; PW,PH=PLATE[0]*K,PLATE[1]*K; VW=C["view"]*K; VH=1.3*VW
 WALL=os.environ.get("WALL")=="1"; VY=.93 if WALL else 0      # iPhone Lock Screen: 1320 x 2868, dial in the lower half, clear of the clock
 if WALL: VH=VW*2868/1320
+LIVE=os.environ.get("LIVE")=="1"      # with WALL: for a wallpaper that an app draws, so every hand that moves stays off the dial
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene; sc.render.engine="CYCLES"
-pr=bpy.context.preferences.addons["cycles"].preferences; pr.compute_device_type="METAL"; pr.get_devices()
+pr=bpy.context.preferences.addons["cycles"].preferences; pr.compute_device_type="METAL" if sys.platform=="darwin" else "OPTIX"; pr.get_devices()
 for d in pr.devices: d.use=True
 sc.cycles.device="GPU"; sc.cycles.samples=SAMPLES; sc.cycles.use_denoising=False
 TUNE=os.environ.get("TUNE",""); sc.render.use_persistent_data="p" in TUNE; sc.cycles.denoising_use_gpu="g" in TUNE      # speed: keep the scene loaded between images, denoise on the graphics chip
@@ -170,7 +172,7 @@ cam=bpy.data.cameras.new("c"); cam.type="ORTHO"; co=bpy.data.objects.new("c",cam
 r=sc.render; r.image_settings.file_format="PNG"; r.image_settings.color_depth="16"; r.film_transparent=False; PXU=(1320 if WALL else 844)/VW*SCALE
 def shoot(p): r.filepath=p; bpy.ops.render.render(write_still=True)
 def frame(w_,h_): r.resolution_x=round(w_*PXU); r.resolution_y=round(h_*PXU); r.resolution_percentage=100; cam.ortho_scale=max(w_,h_)
-os.makedirs(OUT,exist_ok=True); P=f"{OUT}/{CAR}_{MODE}"
+os.makedirs(OUT,exist_ok=True); P=f"{OUT}/{C['family'] if C.get('family') and WHAT not in('dial','beauty') else CAR}_{MODE}"   # the VW dials share needles
 def angle(sec):
     if C.get("stops"): T=C["stops"]; i=min(int(sec/10),5); return math.radians(C["a0"]+T[i]+(T[i+1]-T[i])*(sec/10-i))
     return math.radians(C["a0"]+C["step"]*sec/C["per"])
@@ -186,11 +188,11 @@ if WHAT=="beauty":
     frame(VW,VH); co.location.y=VY; shoot(f"{P}_beauty.png")
 elif WHAT=="dial":
     hide(needle)
-    if WALL and Z: hands["hour"].rotation_euler[2]=-math.radians(304.5); hands["minute"].rotation_euler[2]=-math.radians(54)     # a wallpaper can't tell the time: ten past ten
+    if WALL and Z and not LIVE: hands["hour"].rotation_euler[2]=-math.radians(304.5); hands["minute"].rotation_euler[2]=-math.radians(54)     # a wallpaper can't tell the time: ten past ten
     else:
         for h_ in hands.values(): hide(h_)
     if post: post.hide_render=True
-    if sub: aim(.7); sub.hide_render=Q["aim"] is None and not WALL
+    if sub: aim(.7); sub.hide_render=Q["aim"] is None and (LIVE or not WALL)
     frame(VW,VH); co.location.y=VY; shoot(f"{P}_dial.png")
 elif WHAT=="sub":                   # Mk2 fuel needle at 21 battery levels
     catcher(); hide(needle); hub.hide_render=True; post.hide_render=True; q=Q.get("crop",(0,.80,1.0,.60)); frame(q[2]*K,q[3]*K); co.location=(q[0]*K,-q[1]*K,8)
@@ -198,14 +200,15 @@ elif WHAT=="sub":                   # Mk2 fuel needle at 21 battery levels
     for o in covers: o.is_shadow_catcher=False; o.is_holdout=True
     for i in range(21): aim(i/20); shoot(f"{P}_sub_{i:02d}.png")
 elif WHAT in hands:                 # Saab clock hands every 10 degrees
-    catcher(); hide(needle); post.hide_render=True; o=hands[WHAT]
+    catcher(); hide(needle); o=hands[WHAT]
+    if post: post.hide_render=True
     for k_,h_ in hands.items(): hide(h_,k_!=WHAT)
     for i in range(36):
-        t=math.radians(i*10); o.rotation_euler[2]=-t; co.rotation_euler[2]=-t; co.location=(cx,cy,8); frame(1.1*K,1.1*K); shoot(f"{P}_{WHAT}_{i:02d}.png")
+        t=math.radians(i*10); o.rotation_euler[2]=-t; co.rotation_euler[2]=-t; co.location=(cx,cy,8); frame(Z.get("frame",1.1)*K,Z.get("frame",1.1)*K); shoot(f"{P}_{WHAT}_{i:02d}.png")
 else:
     catcher()
     if sub: sub.hide_render=True
     for h_ in hands.values(): hide(h_)
-    for i in range(int(SEC) if WALL else math.ceil(C["step"]*60/C["per"]/5)+1):      # Lock Screen: as many as the last argument asks for
-        t=math.radians(C["a0"]+i*5); needle.rotation_euler[2]=-t; co.rotation_euler[2]=-t
+    for i in range(int(SEC) if WALL else C["count"] if C.get("count") else math.ceil(C["step"]*60/C["per"]/5)+1):      # Lock Screen: as many as the last argument asks for
+        t=math.radians((FIRST if C.get("family") else C["a0"])+i*5); needle.rotation_euler[2]=-t; co.rotation_euler[2]=-t
         co.location=Vector((PX_,PY_,0))+Matrix.Rotation(-t,3,"Z")@Vector((0,.70,8)); frame(1.7,3.70); shoot(f"{P}_needle_{i:02d}.png")

@@ -13,7 +13,7 @@ WALL=os.environ.get("WALL")=="1"     # iPhone Lock Screen: 1320 x 2868, dial in 
 if WALL: VW,VY=3.95,.93; VH=VW*2868/1320
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc=bpy.context.scene; sc.render.engine="CYCLES"
-pr=bpy.context.preferences.addons["cycles"].preferences; pr.compute_device_type="METAL"; pr.get_devices()
+pr=bpy.context.preferences.addons["cycles"].preferences; pr.compute_device_type="METAL" if sys.platform=="darwin" else "OPTIX"; pr.get_devices()
 for d in pr.devices: d.use=True
 sc.cycles.device="GPU"; sc.cycles.samples=SAMPLES; sc.cycles.use_denoising=False
 sc.view_settings.view_transform="Standard"; sc.view_settings.look="None"

@@ -36,7 +36,7 @@ Pick a short lowercase id with no underscores, such as `m3`. Then make three edi
 
 1. **`Render/cars.py`**: copy the whole `"starter"` entry and rename it `"m3"`. This is the shape: angles, needle, hub, screws, lights.
 2. **`Render/make_print_cars.py`**: copy the `if CAR=="starter":` block, paste it just before `elif CAR=="e30":`, and make its first line `elif CAR=="m3":`. This is what's printed on the dial.
-3. **`Render/make_wallpaper.py`**: add `m3=(0,80,9,70),` to `LOOK`. The four numbers are rest, top of the scale, idle and rev limiter, in hundreds of rpm.
+3. **`Render/cars.py`** again: add `m3=(0,80,9,70),` to `LOOK`, near the bottom. The four numbers are rest, top of the scale, idle and rev limiter, in hundreds of rpm.
 
 ## 3. Make it look like your car
 
@@ -63,11 +63,13 @@ Preview, compare with the photo, and repeat:
 
 This takes about 10 minutes for a needle gauge and 2 for a digital dash on an M4 Pro. It makes the watch images, all six wallpapers and the thumbnails, puts them in the right folders and checks that nothing is missing. It should end with `ok m3`.
 
+If you'd like the car to work on Android too, also make [the live wallpaper images](Android/README.md#making-them-again-or-adding-a-car). This step is optional.
+
 ## 5. Send it in
 
 ```bash
 git checkout -b add-m3
-git add Render Resources Phone
+git add Render Resources Phone Android
 git commit -m "Add BMW M3 gauge"
 git push -u origin add-m3
 ```

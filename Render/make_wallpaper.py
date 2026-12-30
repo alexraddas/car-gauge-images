@@ -9,14 +9,10 @@ import sys,os,math,json,subprocess
 import numpy as np
 from PIL import Image,ImageDraw,ImageFilter
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
-from cars import CARS,K
+from cars import CARS,K,LOOK,needle_angle
 CAR,SRC,WORK,TOOL=sys.argv[1:5]; OUT=sys.argv[5] if len(sys.argv)>5 else os.path.join(HERE,"../Phone/Wallpapers"); GAUGE=os.path.join(HERE,"../Resources/Gauge")
 W,H=1320,2868; SMALL=(884,1920); FPS,COUNT,KEY,MOVE=30,90,45,12; VY=.93
-# rest and top of the scale, idle, rev limiter; in hundreds of rpm
-LOOK=dict(starter=(0,80,9,70),volvo=(2.2,80,9,65),e30=(0,80,9,73),mk2=(0,80,9,71),delta=(0,90,9,67),p911=(0,70,9,65),f40=(0,100,10,78),r32=(0,100,9,80),saab=(0,70,9,60),
- countach=(0,90,10,76),bmw2002=(0,80,9,66),tr250=(0,100,9,72),alfa=(3,80,9,62),miata=(0,80,9,71),rx7=(0,80,9,71),
- digifiz=(0,80,9,74),audi=(0,70,9,67),z31=(0,70,9,64),orca=(0,70,10,66),tundra=(0,60,9,57),monza=(0,66,9,62),incas=(0,70,9,67),vector=(0,80,9,70))
-if CAR not in LOOK: sys.exit(f"Add {CAR} to LOOK in make_wallpaper.py first: rest, top, idle and limiter, in hundreds of rpm")
+if CAR not in LOOK: sys.exit(f"Add {CAR} to LOOK in cars.py first: rest, top, idle and limiter, in hundreds of rpm")
 REST,TOP,IDLE,LIMIT=LOOK[CAR]; DIGITAL=CAR not in CARS and CAR!="volvo"
 def fade(img,vw,vy):    # night: let the light die away above the dial, where the clock goes
     y=vy+(H/2-np.arange(H)-.5)/(W/vw); t=np.clip((y-1.95)/(3.2-1.95),0,1); return img*(1-(t*t*(3-2*t))*.97)[:,None,None].astype(np.float32)
@@ -27,11 +23,7 @@ if not DIGITAL:
     if CAR=="volvo": A0,STEP,VW,VX,PIV=309.36,None,3.95,.2085,(0,0); pre=""
     else: C=CARS[CAR]; A0,VW,VX=C["a0"],C["view"]*K,0; PIV=(C.get("pivot",(0,0))[0]*K,-C.get("pivot",(0,0))[1]*K); pre=CAR+"_"
     PXU=W/VW
-    def angle(v):
-        if CAR=="volvo": return (v-4)*10/3+322.7
-        if CAR=="miata": return A0+float(np.interp(v,range(0,90,10),[0,20.1,56.8,93.5,126.3,162.3,201.9,232.2,264.1]))
-        first={"bmw2002":235.0,"saab":240.0,"rx7":243.85}.get(CAR); full=A0+C["step"]*v/10      # some scales start cramped
-        return first+(A0+C["step"]-first)*v/10 if first and v<10 else full
+    def angle(v): return needle_angle(CAR,v)
     SWING=abs(angle(50)-angle(40))/10; PEAK=REST+106/SWING if CAR!="volvo" else 34
     class Look:
         def __init__(s,mode):

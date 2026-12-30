@@ -6,7 +6,7 @@ HERE=os.path.dirname(os.path.abspath(__file__)); a=sys.argv[sys.argv.index("--")
 LG=(.375,.66,.150)     # badge by day: the digits' green, less the extra window light it catches
 WALL=os.environ.get("WALL")=="1"; SC=float(a[4]) if len(a)>4 else 1; night,on=MODE=="night",ST=="on"; VW=2.2*1.78; U=VW/600; VH=780*U
 bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; sc.render.engine="CYCLES"
-pr=bpy.context.preferences.addons["cycles"].preferences; pr.compute_device_type="METAL"; pr.get_devices()
+pr=bpy.context.preferences.addons["cycles"].preferences; pr.compute_device_type="METAL" if sys.platform=="darwin" else "OPTIX"; pr.get_devices()
 for d in pr.devices: d.use=True
 sc.cycles.device="GPU"; sc.cycles.samples=SAMPLES; sc.cycles.use_denoising=False; sc.view_settings.view_transform="Standard"; sc.view_settings.look="None"
 def new(name):

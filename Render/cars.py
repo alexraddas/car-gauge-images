@@ -11,13 +11,13 @@ CARS={
    hub=dict(r=.130,h=.10,color=(.0030,.0030,.0030),rough=.30,over=False),
    screws=[(-.330,0),(.330,0)],screw="slot",sub=None,
    filter=(1,.72,.38),cfilter=(1,.7,.5),emit=.85,bulbs=[(-.6,-.72,.85,.92),(.6,-.72,.85,.92),(0,.75,.60,.50)],base=.30,lamp=((1,.76,.46),58)),
- "e30":dict(a0=247.0,step=27.36,per=10,view=2.28,            # step = degrees per printed number, per = seconds per number
-   window=dict(top=(.365,.555),low=(.672,.801),arc=.645,out=1.150,depth=.20),
+ "e30":dict(a0=248.12,step=27.97,per=10,view=2.28,            # step = degrees per printed number, per = seconds per number
+   window=dict(top=(.363,.455),low=(.540,.655),arc=.535,out=1.040,depth=.20),
    dial=dict(base=.0085,rough=.50,spec=.26,grain=(80,.30)),
    needle=dict(tip=.875,tail=.262,w0=.064,w1=.036,point=.0,color=(.83,.060,.012),glow=.62),
    hub=dict(r=.122,h=.15,color=(.0035,.0035,.0035),rough=.26,over=False),
    screws=[(-.300,0),(.300,0)],screw="hole",
-   sub=dict(pivot=(.02,.585),aim=(-.165,.90),length=.315,w=.036,color=(.83,.060,.012)),
+   sub=dict(pivot=(0,.34),aim=(-.195,.80),length=.485,w=.036,color=(.83,.060,.012)),
    filter=(1,.125,.018),cfilter=(.95,.9,.9),emit=1.05,bulbs=[(-.70,-.60,.80,.95),(.70,-.60,.80,.95),(-.45,.80,.50,.36),(.5,.85,.50,.34)],base=.34,lamp=((1,.30,.12),52)),
  "mk2":dict(a0=237.0,step=30.75,per=10,view=2.20,
    window=dict(top=(.290,.585),low=(.410,.880),arc=None,out=1.045,depth=.18),
@@ -25,7 +25,7 @@ CARS={
    needle=dict(tip=.935,tail=.176,w0=.046,w1=.042,point=.034,color=(.86,.30,.060),glow=.50),
    hub=dict(r=.105,h=.15,color=(.0022,.0022,.0022),rough=.30,over=False),
    screws=[(-.333,0),(.333,0)],screw="slot",
-   sub=dict(pivot=(0,.33),aim=None,length=.425,w=.034,color=(.86,.30,.060),sweep=26),
+   sub=dict(pivot=(0,.44),aim=None,length=.300,w=.034,color=(.86,.30,.060),sweep=31.5),
    filter=(.17,.86,.24),cfilter=(.60,.5,.5),emit=.92,bulbs=[(-.6,-.75,.85,.92),(.6,-.75,.85,.92),(0,.8,.5,.40)],base=.32,lamp=((.34,1,.46),46)),
  "delta":dict(a0=90.0,step=30.0,per=10,view=2.335,
    window=None,
@@ -103,3 +103,20 @@ CARS={
    covers=[dict(at=(0,1.242),r=.457,clip=1.090)],
    filter=(1,.52,.12),cfilter=(1,.75,.30),emit=.85,bulbs=[(-.6,-.72,.85,.92),(.6,-.72,.85,.92),(0,.70,.65,.62)],base=.32,lamp=((1,.62,.26),52)),
 }
+
+from vw import VW,vang
+CARS.update({k:v[2] for k,v in VW.items()})
+
+# rest and top of the scale, idle, rev limiter; in hundreds of rpm
+LOOK=dict(starter=(0,80,9,70),volvo=(2.2,80,9,65),e30=(0,80,9,73),mk2=(0,80,9,71),delta=(0,90,9,67),p911=(0,70,9,65),f40=(0,100,10,78),r32=(0,100,9,80),saab=(0,70,9,60),
+ countach=(0,90,10,76),bmw2002=(0,80,9,66),tr250=(0,100,9,72),alfa=(3,80,9,62),miata=(0,80,9,71),rx7=(0,80,9,71),
+ digifiz=(0,80,9,74),audi=(0,70,9,67),z31=(0,70,9,64),orca=(0,70,10,66),tundra=(0,60,9,57),monza=(0,66,9,62),incas=(0,70,9,67),vector=(0,80,9,70))
+
+def needle_angle(car,v):        # degrees clockwise from 12 o'clock at v hundred rpm
+    if car=="volvo": return (v-4)*10/3+322.7
+    if car in VW: return vang(car,v/10 if VW[car][3]["kind"]=="tach" else v)
+    a0,step=CARS[car]["a0"],CARS[car]["step"]
+    if car=="miata":
+        at=[0,20.1,56.8,93.5,126.3,162.3,201.9,232.2,264.1]; i=min(max(int(v//10),0),len(at)-2); return a0+at[i]+(at[i+1]-at[i])*min(max(v/10-i,0),1)
+    first={"bmw2002":235.0,"saab":240.0,"rx7":243.85}.get(car); full=a0+step*v/10      # some scales start cramped
+    return first+(a0+step-first)*v/10 if first and v<10 else full

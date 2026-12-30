@@ -1,13 +1,19 @@
-"""Is the picture set complete? check.py [car ...]   (default: every car that has wallpapers)"""
+"""Is the picture set complete? check.py [car ...]   (default: every car that has wallpapers, and the VW dials)"""
 import sys,os,glob,json,re
 from PIL import Image
 from cars import CARS
+from vw import VW,COUNT
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),".."); G,P,T=R+"/Resources/Gauge/",R+"/Phone/Wallpapers/",R+"/Phone/Thumbs/"
-cars=sys.argv[1:] or sorted({os.path.basename(f).split("_")[0] for f in glob.glob(P+"*.mov")}); bad=0
+cars=sys.argv[1:] or sorted({os.path.basename(f).split("_")[0] for f in glob.glob(P+"*.mov")})+list(VW); bad=0
 for c in cars:
     miss=[]; pre="" if c=="volvo" else c+"_"; need=lambda f:os.path.exists(f) and os.path.getsize(f)>0 or miss.append(os.path.relpath(f,R))
     for m in("day","night"):
         need(T+f"{c}_{m}.jpg")
+        if c in VW:         # no wallpapers, and needles shared with its family
+            fam,C,kind=VW[c][1:3]+(VW[c][3]["kind"],); fam="vw_"+fam.removeprefix("vw_"); need(G+f"{c}_{m}_dial.png")
+            for what,n in([("hour",36),("minute",36)] if kind=="clock" else [("needle",COUNT)])+([("sub",21)] if C["sub"] else []):
+                for i in range(n): need(G+f"{fam}_{m}_{what}_{i:02d}.png")
+            continue
         for s in("sweep","rev","limiter"): need(P+f"{c}_{s}_{m}.heic"); need(P+f"{c}_{s}_{m}.mov")
         if c=="volvo" or c in CARS:
             need(G+f"{pre}{m}_dial.png"); n=sorted(int(re.search(r"(\d+)\.png",f)[1]) for f in glob.glob(G+f"{pre}{m}_needle_*.png"))

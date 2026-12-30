@@ -76,6 +76,16 @@ def text(s,cx,cy,w,h,sv,sh,col,style="veglia",rnd=.32,gap=.24,one=None):
             for d in glyph(c,gw*q,ih,ih*rnd,style): path(d,col,sh,extra='stroke-linejoin="miter"')
             out.append("</g>")
         x+=gw+sv+g*u
+def vdo(cx,cy,w,h,col):
+    """VDO maker's mark: three solid letters of exactly the same height"""
+    u=h/100; W=w/u; k=W/420; x0=-W/2
+    P=lambda pts:"M"+"L".join("%.2f %.2f"%(x0+x*k,y) for x,y in pts)+"Z"
+    def rr(x,y,X,Y,rl,rr_):     # box from x,y to X,Y with left and right corner radii
+        x,X=x0+x*k,x0+X*k
+        return "M%.2f %.2fH%.2fQ%.2f %.2f %.2f %.2fV%.2fQ%.2f %.2f %.2f %.2fH%.2fQ%.2f %.2f %.2f %.2fV%.2fQ%.2f %.2f %.2f %.2fZ"%(x+rl,y,X-rr_,X,y,X,y+rr_,Y-rr_,X,Y,X-rr_,Y,x+rl,x,Y,x,Y-rl,y+rl,x,y,x+rl,y)
+    d=P([(0,0),(41,0),(66,62),(92,0),(130,0),(84,100),(46,100)])
+    d+=rr(138,0,270,100,2,36)+rr(174,27,236,73,1,14)+rr(278,0,420,100,40,40)+rr(314,27,384,73,18,18)
+    out.append('<path transform="translate(%.5f %.5f) scale(%.6f)" fill-rule="evenodd" fill="%s" d="%s"/>'%(cx,cy-h/2,u,col,d))
 def helv(s,cx,cy,h,w,col,fam="Helvetica Neue",wt=700,stretch="condensed",cap=.714,sp=0,edge=None):
     fit=' textLength="%.5f" lengthAdjust="%s"'%(w,"spacing" if sp else "spacingAndGlyphs") if w else ""   # sp=1 keeps the letter shapes and only spreads them
     # drawn at 100x and scaled down: browsers lay out tiny font sizes badly
@@ -96,13 +106,13 @@ elif CAR=="e30":
     for i in range(8): tick(ang(i+.5),.915,1.078,.0195,WH)
     for i,r in enumerate((.838,.842,.822,.808,.811,.810,.826,.846,.847)): x,y=P(r,ang(i)); helv(str(i),x,y,.142,None,WH)
     helv("1/min",0,-.459,.078,.205,WH); helv("x1000",0,-.357,.078,.238,WH)
-    text("VDO",.0,.520,.190,.046,.020,.0125,WH,"thin",.45,.30)
-    for (a,b),w in{((-.481,.955),(-.359,.878)):.046,((.545,.920),(.420,.832)):.046,((-.080,1.033),(-.066,.955)):.040,((-.281,1.022),(-.215,.922)):.017,((.068,1.022),(.060,.938)):.017,
-      ((.283,1.000),(.223,.907)):.017,((.397,.965),(.322,.874)):.017,((.477,.940),(.373,.850)):.017}.items(): line(*a,*b,WH,w)
-    helv("120",-.350,.812,.070,.118,WH); helv("210",-.050,.900,.070,.118,WH); helv("300",.395,.765,.070,.128,WH)
-    helv("°F",.030,.728,.050,None,WH)
+    vdo(.0,.450,.190,.046,WH)
+    for a,w in((-47,.043),(-13.5,.040),(45,.045),(-32.5,.018),(1,.018),(18,.019),(30.2,.019),(38.4,.019)):    # oil temperature: marks point at the pivot (0,.34) and end on the dial's own circle
+        t=math.radians(a); sx,sy=math.sin(t),math.cos(t); on=lambda R:-.34*sy+math.sqrt(R*R-(.34*sx)**2); r0,r1=on(.848),on(.978); line(r0*sx,.34+r0*sy,r1*sx,.34+r1*sy,WH,w)
+    helv("120",-.382,.683,.072,.120,WH); helv("210",-.103,.776,.072,.120,WH); helv("300",.360,.668,.072,.126,WH)
+    helv("°F",.000,.612,.050,None,WH)
     # oil can
-    out.append('<g transform="translate(.036 .812)">')
+    out.append('<g transform="translate(.006 .695)">')
     path("M-.034 -.004L.022 -.004L.056 -.020L.060 -.013L.026 .020L-.034 .020Z",fill=WH); path("M-.006 -.004L-.006 -.015M-.017 -.016L.005 -.016",WH,.006)
     path("M-.034 .001L-.050 -.008Q-.058 -.012 -.055 -.003L-.034 .012",WH,.005); out.append('<circle cx=".067" cy="-.002" r=".005" fill="%s"/></g>'%WH)
 elif CAR=="mk2":
@@ -120,12 +130,12 @@ elif CAR=="mk2":
     # petrol pump
     out.append('<g transform="translate(-.008 .452)">'); path("M-.050 .080L-.050 -.066Q-.050 -.080 -.036 -.080L.018 -.080Q.032 -.080 .032 -.066L.032 .080Z",WH,.008); path("M-.050 -.010L.032 -.010L.032 .080L-.050 .080Z",fill=WH); path("M-.064 .082L.046 .082",WH,.010)
     path("M.034 -.002L.046 -.002Q.054 -.002 .054 .010L.054 .050Q.054 .064 .066 .064Q.078 .064 .078 .050L.078 -.026L.056 -.056",WH,.008); out.append("</g>")
-    # fuel gauge: marks fan out from the hidden pivot at (0,.33)
-    def f(a,r0,r1,w,c): t=math.radians(a); line(r0*math.sin(t),.33+r0*math.cos(t),r1*math.sin(t),.33+r1*math.cos(t),c,w)
+    # fuel gauge: marks fan out from the pivot, which is behind the pump symbol
+    def f(a,r0,r1,w,c): t=math.radians(a); line(r0*math.sin(t),.44+r0*math.cos(t),r1*math.sin(t),.44+r1*math.cos(t),c,w)
     q=[]
-    for a,r in((-26,.455),(-19,.425),(-19,.575),(-26,.605)): t=math.radians(a); q.append((r*math.sin(t),.33+r*math.cos(t)))
-    poly(q,OR); f(-26,.450,.610,.013,WH); f(-19,.425,.578,.013,WH); f(26,.450,.610,.015,WH); f(0,.405,.545,.015,WH); f(-12,.480,.555,.013,WH); f(12,.480,.555,.013,WH)
-    for a in(-32,-14,14,32): t=math.radians(a); out.append('<circle cx="%.4f" cy="%.4f" r=".0065" fill="%s"/>'%(.37*math.sin(t),.33+.37*math.cos(t)*.93,WH))
+    for a,r in((-31.5,.358),(-23,.342),(-23,.496),(-31.5,.514)): t=math.radians(a); q.append((r*math.sin(t),.44+r*math.cos(t)))
+    poly(q,OR); f(-31.5,.355,.518,.013,WH); f(-23,.340,.498,.013,WH); f(31.5,.355,.518,.015,WH); f(0,.295,.435,.015,WH); f(-15,.372,.447,.013,WH); f(15,.372,.447,.013,WH)
+    for a in(-39,-19,19,39): t=math.radians(a); out.append('<circle cx="%.4f" cy="%.4f" r=".0065" fill="%s"/>'%(.215*math.sin(t),.44+.215*math.cos(t)*.93,WH))
 elif CAR=="delta":
     YE,RD,GR=lin(.86,.455,.018),lin(.90,.105,.030),lin(.42,.43,.43)
     a=[90-math.degrees(math.asin(.092/r)) for r in(.930,1.130)]; b=[360+math.degrees(math.asin(.062/r)) for r in(.930,1.130)]
@@ -247,7 +257,7 @@ elif CAR=="bmw2002":
     for a,b in((-.683,-.500),(-.352,-.214),(.160,.668)): line(0,a,0,b,WH,.018)
     helv("BMW",0,-.417,.053,.266,WH,"Avenir Next",700,"normal",.708,sp=1)
     helv("U/min",0,.755,.070,.262,WH,"Futura",500,"normal",.752); helv("x100",0,.866,.070,.240,WH,"Futura",500,"normal",.752)
-    text("VDO",0,.968,.240,.046,.019,.0125,WH,"thin",.45,.30)
+    vdo(0,.968,.240,.046,WH)
 elif CAR=="tr250":
     WH=lin(.78,.76,.68); q=.7167
     for r in(1.032,.945): path(arcd(r*q,ang(0),ang(5))+arcd(r*q,ang(5),ang(10))[0:0]+arcd(r*q,ang(5),ang(10)),WH,.0062)
@@ -327,10 +337,12 @@ elif CAR=="rx7":
     helv("v",.303,.552,.050,None,YE,"DIN Alternate",700,"normal",.712)
     path("M-.084 .580L.084 .580L.084 .660L-.084 .660Z",YE,.0095); path("M-.056 .570L-.026 .570M.026 .570L.056 .570",YE,.012); path("M-.058 .612L-.028 .612M.028 .612L.060 .612M.044 .596L.044 .628",YE,.0080)
 
+elif os.path.exists("vw.py") and __import__("vw").VW.get(CAR): exec(open("print_vw.py").read())
+
 svg='<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="%.5f %.5f %.5f %.5f">%s</svg>'%(W,H,-PLATE[0]/2,-PLATE[1]/2,PLATE[0],PLATE[1],"".join(out))
-open("_p.html","w").write('<meta charset=utf-8><body style="margin:0;background:transparent">'+svg)
-subprocess.run([CH,"--headless=new","--disable-gpu","--hide-scrollbars","--default-background-color=00000000","--window-size=%d,%d"%(W,H),"--virtual-time-budget=1500","--screenshot="+os.path.abspath("_p.png"),"file://"+os.path.abspath("_p.html")],stderr=subprocess.DEVNULL,timeout=120)
-im=Image.open("_p.png").convert("RGBA").crop((0,0,W,H)); al=im.getchannel("A"); print(im.size,"ink %.1f%%"%(100*np.asarray(al).mean()/255))
+open("_p_%s.html"%CAR,"w").write('<meta charset=utf-8><body style="margin:0;background:transparent">'+svg)
+subprocess.run([CH,"--headless=new","--disable-gpu","--hide-scrollbars","--default-background-color=00000000","--window-size=%d,%d"%(W,H),"--virtual-time-budget=1500","--screenshot="+os.path.abspath("_p_%s.png"%CAR),"file://"+os.path.abspath("_p_%s.html"%CAR)],stderr=subprocess.DEVNULL,timeout=120)
+im=Image.open("_p_%s.png"%CAR).convert("RGBA").crop((0,0,W,H)); al=im.getchannel("A"); print(im.size,"ink %.1f%%"%(100*np.asarray(al).mean()/255))
 rgb=Image.new("RGB",im.size); rgb.paste(im.convert("RGB"),(0,0),al.point(lambda v:255*(v>250)))
 for _ in range(3):                                   # bleed ink colour outwards so edges do not go dark
     g=rgb.filter(ImageFilter.MaxFilter(5)); keep=al.point(lambda v:255*(v>250)); g.paste(rgb,(0,0),keep); rgb=g
@@ -339,7 +351,7 @@ lut=np.array([(v/255/12.92 if v<=10 else ((v/255+.055)/1.055)**2.4) for v in ran
 a=lut[np.asarray(rgb.convert("RGB"))]; mx=a.max(2); white=((mx-a.min(2))<.3*np.maximum(mx,1e-4))[...,None]
 e=np.where(white,a*np.float32(C["filter"]),a*np.float32(C["cfilter"])); e=np.where(e<=.0031308,12.92*e,1.055*np.maximum(e,1e-6)**(1/2.4)-.055)
 Image.fromarray((np.clip(e,0,1)*255).astype(np.uint8)).save("emit_%s.png"%CAR)
-os.remove("_p.html"); os.remove("_p.png")
+os.remove("_p_%s.html"%CAR); os.remove("_p_%s.png"%CAR)
 # night bulbs behind the dial
 h,w=640,480; y,x=np.mgrid[0:h,0:w]; x=(x/w-.5)*PLATE[0]; y=(y/h-.5)*PLATE[1]
 g=np.full((h,w),C["base"])

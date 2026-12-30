@@ -8,6 +8,7 @@
 !/Render/
 !/Resources/
 !/Phone/
+!/Android/
 /Resources/*
 !/Resources/Gauge/
 /Phone/*
@@ -18,3 +19,4 @@
 __pycache__/
 .venv/
 .DS_Store
+/Render/_p_*
