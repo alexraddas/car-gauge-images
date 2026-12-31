@@ -4,6 +4,8 @@ An iPhone wallpaper is a short recorded clip. On Android an app draws the wallpa
 
 **There is no Android app yet.** These are the parts for one. The positions have been checked by rebuilding the iPhone wallpapers from them, but nobody has tried them on an Android phone.
 
+**There is a much bigger set now:** 667 gauges, as zips with their own list and guide, at `https://gauges.be-rad.net/android/` (start with [README.md](https://gauges.be-rad.net/android/README.md) and [gauges.json](https://gauges.be-rad.net/android/gauges.json)). The rest of this page is about the 22 cars in this folder.
+
 ## What is here
 
 | File | What |
