@@ -38,7 +38,7 @@ for c in cars:
 dials=[]
 for i in dict.fromkeys(j for c in cars for j in c["gauges"]):
     if i in known: dials.append({**known[i],"short":SH.get(i)}); continue
-    if i in PD: dials.append({**PD[i],"short":SH.get(i)}); continue
+    if i in PD: dials.append({**PD[i],"page":LIB["dials"].get(i,PD[i])["page"],"short":SH.get(i)}); continue      # its car may have been corrected
     if i not in NEW: continue                          # drawn by code in the app
     q=NEW[i]; w=q.get("wheels"); clock=q["kind"]=="clock"
     d=dict(id=i,label=q["label"],page=q["page"],needles="" if clock else q["needles"]+"_",first=q.get("first",0),view=q["view"],stops=q.get("stops",[]),fuel="sub" in q,kind=q["kind"],counters=0 if not w else (len(w["odometer"])>0)+(len(w["trip"])>0),short=SH.get(i),at=q["clock"] if clock else q["at"])
