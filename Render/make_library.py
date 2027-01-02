@@ -110,4 +110,4 @@ if "--publish" in sys.argv:         # --publish <the server's public folder>
         for k in sorted(keep):
             n=os.path.basename(k)
             if k.startswith(tag+"/") and n not in there: put(OUT+k,f"{TO}/{tag}/{n}"); new+=1
-    os.makedirs(TO+"/gauges",exist_ok=True); put(f,TO+"/gauges/library.json"); print("published,",new,"new files")      # the list last, so it never names a file that isn't there yet
+    os.makedirs(TO+"/gauges",exist_ok=True); put(f,TO+"/gauges/packs.json"); print("published,",new,"new files")      # the list last, so it never names a file that isn't there yet. The API's build makes library.json, which the app reads, from it
